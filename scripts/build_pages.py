@@ -27,6 +27,7 @@ def build():
     <p>Download and unzip the source. Install Python 3.10 or newer, run <strong>Setup Bluetooth Finder.cmd</strong>, then open <strong>Start Simple iPhone Finder.cmd</strong>.</p>
     <a class="primary-button" href="https://github.com/az9713/iphone-finder/archive/refs/heads/main.zip">Download Windows source</a>
     <a class="text-button" href="https://github.com/az9713/iphone-finder#readme">Read setup and limitations</a>
+    <a class="text-button" href="how-it-works.html">How it works: technology and code</a>
     <p class="small">The local app uses the laptop’s Bluetooth receiver. This demo makes no scanner, account or location requests.</p></section>'''
     html=html.replace('    <section id="laptop-search"', install+'\n    <section id="laptop-search"',1)
     html=html.replace('Start searching from this laptop.', 'Start the example search.')

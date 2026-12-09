@@ -4,11 +4,13 @@ An experimental Windows app for looking for a misplaced iPhone using Bluetooth s
 
 **[Interactive GitHub Pages demo](https://az9713.github.io/iphone-finder/)** · **[Download source ZIP](https://github.com/az9713/iphone-finder/archive/refs/heads/main.zip)**
 
+**[How it works: interactive technology guide and code map](https://az9713.github.io/iphone-finder/how-it-works.html)** — radio reception, the Windows/Bleak/Python/browser stack, sampling and comparison rules, privacy boundaries, and direct links to the implementing code.
+
 The public website is a clearly labelled simulation using synthetic data. **Live Bluetooth scanning runs in the local Windows app**, not on GitHub Pages. It does not require the missing phone to scan a QR code, install an app, or sign in to Apple.
 
 ## Install and launch on Windows
 
-Requirements: Windows 10/11, Python 3.10 or newer, and a working Bluetooth LE adapter. Python must be available as `python` in a terminal. No paid API or API key is required.
+Requirements: Windows 11 build 22000 or newer (the [official support baseline for pinned Bleak 3.1](https://bleak.readthedocs.io/en/stable/backends/index.html)), Python 3.10 or newer, and a working Bluetooth LE adapter. Windows 10 Bluetooth support has not been validated. Python must be available as `python` in a terminal. No paid API or API key is required.
 
 1. Download and unzip the source, or clone it:
 

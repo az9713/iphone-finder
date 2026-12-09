@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23162333'/%3E%3Cpath d='M12 8h8v16h-8z' fill='none' stroke='%238ae1d2' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="description" content="How the iPhone Finder works: Bluetooth LE, Windows WinRT, Bleak, Python sampling, HTTP transport and JavaScript room comparisons, with source-code links.">
+<title>How the iPhone Finder works · Technology & code</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1621;--panel:#162333;--raised:#1d3044;--line:#344a61;--text:#eef4fb;--muted:#afc1d4;--blue:#acd3ff;--teal:#8ae1d2;--amber:#f0cb89;--mono:Consolas,'Cascadia Code',monospace}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:25px}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.75 'Segoe UI',system-ui,sans-serif}a{color:var(--blue);text-underline-offset:4px}a:hover{color:#e0efff}button,input,select{font:inherit}button,a,input,summary{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amber);outline-offset:4px}button{cursor:pointer}main,header,footer{max-width:1160px;margin:auto;padding:0 32px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:22px;padding-bottom:22px;border-bottom:1px solid var(--line);font-size:13px}header a{text-decoration:none}.brand{color:var(--text);font-weight:650}header nav{display:flex;gap:24px;flex-wrap:wrap}.hero{padding:65px 0 36px}.eyebrow{font:12px/1.5 var(--mono);color:var(--teal);text-transform:uppercase;letter-spacing:2px;margin:0 0 18px}h1{font-size:clamp(34px,5.1vw,61px);line-height:1.1;font-weight:600;letter-spacing:-1.7px;max-width:930px;margin:0 0 24px}h2{font-size:clamp(25px,3vw,35px);line-height:1.25;letter-spacing:-.7px;font-weight:600;margin:0 0 20px}h3{font-size:21px;line-height:1.35;font-weight:600;margin:0 0 12px}h4{font-size:17px;margin:0 0 8px}p{max-width:80ch;margin:0 0 18px}.lead{font-size:20px;color:var(--muted);max-width:76ch}.badges{display:flex;flex-wrap:wrap;gap:8px;margin:25px 0}.badge{font:12px/1.5 var(--mono);border:1px solid var(--line);border-radius:4px;padding:6px 9px;color:var(--muted)}.toc{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 10px}.toc a{padding:7px 12px;border:1px solid var(--line);border-radius:4px;font-size:13px;text-decoration:none}section{padding:43px 0;border-top:1px solid var(--line);scroll-margin-top:20px}.section-kicker{font:12px/1.4 var(--mono);color:var(--teal);letter-spacing:1px;margin-bottom:12px}.note{border-left:3px solid var(--teal);padding:17px 22px;background:var(--panel);margin:24px 0;font-size:15px}.note p:last-child{margin-bottom:0}.note.amber{border-color:var(--amber)}.note strong{color:var(--text)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}.card p{color:var(--muted);font-size:15px}.card p:last-child{margin-bottom:0}.small,.source{font-size:13px;color:var(--muted)}.source{margin-top:13px}.source a{font-family:var(--mono);font-size:12px}.mode-switch,.presets{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0}button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:10px 14px;font-size:14px}button:hover{background:var(--raised)}button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:#16322f}.stack-layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:24px;align-items:start}.layer-list{display:grid;gap:8px}.layer-button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;text-align:left;padding:15px}.layer-button .step{font:13px/1.5 var(--mono);color:var(--muted)}.layer-button strong{display:block;font-size:15px;font-weight:600}.layer-button small{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:3px}.layer-panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:28px;min-width:0}.layer-panel p{font-size:15px;color:var(--muted)}pre{font:13px/1.65 var(--mono);background:#0a121c;border:1px solid var(--line);border-radius:5px;padding:18px;overflow-x:auto;max-width:100%;color:#cfe3fa}code{font-family:var(--mono);font-size:.86em;color:#cfe3fa;overflow-wrap:anywhere}pre code{font-size:inherit;overflow-wrap:normal}.code-links{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.code-links a{display:inline-block;padding:6px 10px;border:1px solid var(--line);font:12px/1.5 var(--mono);text-decoration:none;border-radius:4px}.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}.flow>div{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:14px}.flow b{display:block;font:12px var(--mono);color:var(--teal);margin-bottom:10px}.flow span{display:block;color:var(--muted);font-size:12px;margin-top:9px}.table-wrap{overflow-x:auto;margin:20px 0}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}th,td{padding:14px 15px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--text);background:var(--panel)}td{color:var(--muted)}td:first-child{color:var(--text)}caption{text-align:left;font-size:13px;color:var(--muted);margin-bottom:10px}.stack-table th:first-child{width:19%}.stack-table th:last-child{width:30%}.stack-table td:last-child a{font-size:12px;font-family:var(--mono)}.equation{font:clamp(15px,2.3vw,20px)/1.9 var(--mono);padding:23px;background:var(--panel);border:1px solid var(--line);border-radius:6px;margin:22px 0;overflow-x:auto}.equation small{display:block;color:var(--muted);font-size:12px;white-space:normal}.lab{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:26px;margin-top:24px}.lab h3{margin-bottom:10px}.lab-controls{display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin:18px 0}.check{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px}input[type=range]{width:100%;accent-color:var(--teal);margin:12px 0}.rooms-lab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.room-input{padding:19px;background:#101c2a;border:1px solid var(--line);border-radius:6px}.room-input label{display:block;font-size:15px}.room-input output{display:block;font:600 24px/1.4 var(--mono);color:var(--blue);margin:12px 0 6px}.room-input .check{display:flex;font-size:12px}.second-pass{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}.second-pass input{width:100%;background:var(--bg);border:1px solid var(--line);padding:8px;color:var(--text);border-radius:4px;margin:8px 0}.lab-result{border-left:3px solid var(--teal);padding:18px 22px;background:#10282a;margin:23px 0 12px}.lab-result h4{font-size:21px}.lab-result p{margin:6px 0 0;font-size:14px;color:var(--muted)}.lab-result.uncertain{border-color:var(--amber);background:#2c2723}.mini-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;height:170px;margin:22px 0 15px;align-items:end}.bar-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;font:12px var(--mono);color:var(--muted)}.bar-fill{width:70%;background:#517fa7;margin:8px 0;border-radius:4px 4px 0 0;min-height:10px}.bar-item.spike .bar-fill{background:var(--amber)}.metrics{display:flex;gap:25px;flex-wrap:wrap;margin:18px 0}.metric{padding:15px 20px;border:1px solid var(--line);border-radius:5px;font-size:13px;color:var(--muted)}.metric strong{display:block;font:23px var(--mono);color:var(--text);margin-top:6px}.timeline{counter-reset:trace;display:grid;gap:14px;margin:24px 0}.timeline>div{position:relative;padding:16px 20px 16px 63px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:15px}.timeline>div:before{counter-increment:trace;content:counter(trace);position:absolute;left:20px;top:17px;color:var(--teal);font:15px var(--mono)}.timeline p{font-size:14px;color:var(--muted);margin:6px 0 0}details{margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:15px 20px}summary{cursor:pointer;color:var(--blue);font-size:15px}details>p,details>div{margin-top:14px;font-size:15px;color:var(--muted)}ul,ol{padding-left:24px;color:var(--muted);font-size:15px}li{margin:9px 0}.references{font-size:14px}.references li{margin-bottom:14px}.references span{display:block;color:var(--muted);font-size:12px}footer{padding-top:25px;padding-bottom:40px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:800px){main,header,footer{padding-left:20px;padding-right:20px}.hero{padding-top:38px}.lead{font-size:18px}.stack-layout{grid-template-columns:1fr}.layer-list{grid-template-columns:repeat(2,minmax(0,1fr))}.layer-button{padding:12px;grid-template-columns:20px minmax(0,1fr);gap:7px}.grid2{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.layer-panel{padding:22px}.stack-table{min-width:690px}.lab{padding:19px}.rooms-lab{grid-template-columns:1fr}.room-input{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.room-input>label,.room-input>output,.room-input>input,.room-input>.check{grid-column:1/-1}.second-pass{grid-column:1/-1}.section-kicker{font-size:11px}section{padding:32px 0}}@media(max-width:460px){header{display:block}header nav{margin-top:12px;gap:18px}.layer-list{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.badges .badge{font-size:11px}h1{letter-spacing:-1px}.lab-result{padding:16px}.metrics{gap:10px}.metric{flex:1;padding:13px}.equation{padding:16px}.mini-chart{gap:5px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{body{background:white;color:black;font-size:11pt}.toc,.mode-switch,.presets{display:none}a{color:#234e7b}.card,.layer-panel,.lab,.note,pre,th{background:#f3f6f9;color:black}main,header,footer{max-width:none}.stack-layout{display:block}.layer-list{display:none}.layer-panel[hidden]{display:block!important;margin-bottom:15px}section{break-inside:avoid}}
+.stack-layout>div{min-width:0}@media(max-width:800px){.stack-layout{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://az9713.github.io/iphone-finder/">iPhone Finder / engineering guide</a><nav aria-label="Project links"><a href="https://az9713.github.io/iphone-finder/">Try the demo</a><a href="https://github.com/az9713/iphone-finder">Repository</a><a href="https://github.com/az9713/iphone-finder#readme">Run on Windows</a></nav></header>
+<main>
+<div class="hero">
+<p class="eyebrow">Under the hood · technology, evidence and source code</p>
+<h1>From a Bluetooth advertisement to a room-level search clue.</h1>
+<p class="lead">The finder listens with the laptop’s radio, summarizes each signal in three rooms, and compares those measurements. This guide follows the actual implementation from Windows to the browser.</p>
+<div class="badges"><span class="badge">Python + browser JavaScript</span><span class="badge">Bleak 3.1.0 / Windows WinRT</span><span class="badge">Source snapshot: 6b9523b</span><span class="badge">Self-contained HTML</span></div>
+<div class="note"><p><strong>The question it can answer:</strong> for a particular Bluetooth address, in which measured room did this laptop receive a stronger signal? The advertiser’s ownership and the phone’s physical coordinates remain unverified.</p></div>
+<nav class="toc" aria-label="Contents"><a href="#stack">01 · Stack</a><a href="#signal">02 · Radio & dBm</a><a href="#sampling">03 · Sampling</a><a href="#comparison">04 · Try the rules</a><a href="#request">05 · Request trace</a><a href="#privacy">06 · State & privacy</a><a href="#validation">07 · Evidence & limits</a><a href="#sources">Sources</a></nav>
+</div>
+
+<section id="stack">
+<p class="section-kicker">01 / A MAP OF THE SYSTEM</p><h2>Choose a layer. Follow it into the code.</h2>
+<p>The live app uses ordinary HTML/CSS/JavaScript, a local Python HTTP server, and a Bluetooth worker. Node.js is used for JavaScript checks during development; the Windows app’s server is Python. The public Pages demo shares the view and comparison code but supplies synthetic observations.</p>
+<div class="mode-switch" role="group" aria-label="Architecture path"><button id="live-mode" aria-pressed="true">Live Windows app</button><button id="demo-mode" aria-pressed="false">Public Pages demo</button></div>
+<p id="path-note" class="small">Reading path: radio → observations → timed room samples → JSON → comparison → screen. Clicking a room button sends a command in the opposite direction.</p>
+<div class="stack-layout">
+<div>
+<div id="live-path" class="layer-list" role="group" aria-label="Live application layers">
+<button class="layer-button" data-layer="radio" aria-pressed="true"><span class="step">01</span><span><strong>Radio & OS bridge</strong><small>Bluetooth LE · driver · WinRT · Bleak</small></span></button>
+<button class="layer-button" data-layer="ingest" aria-pressed="false"><span class="step">02</span><span><strong>Observation store</strong><small>Address keys · hints · one value/second</small></span></button>
+<button class="layer-button" data-layer="window" aria-pressed="false"><span class="step">03</span><span><strong>Room measurement</strong><small>20-second window · freshness · median</small></span></button>
+<button class="layer-button" data-layer="http" aria-pressed="false"><span class="step">04</span><span><strong>Local service</strong><small>HTTP + JSON · protected commands</small></span></button>
+<button class="layer-button" data-layer="rules" aria-pressed="false"><span class="step">05</span><span><strong>Decision rules</strong><small>Same address · three rooms · repeat test</small></span></button>
+<button class="layer-button" data-layer="view" aria-pressed="false"><span class="step">06</span><span><strong>Browser view</strong><small>Room columns · statuses · evidence</small></span></button>
+</div>
+<div id="demo-path" class="layer-list" role="group" aria-label="Public demo layers" hidden>
+<button class="layer-button" data-layer="pages" aria-pressed="false"><span class="step">01</span><span><strong>Static hosting & adapter</strong><small>GitHub Pages · synthetic observations</small></span></button>
+<button class="layer-button" data-layer="rules" aria-pressed="false"><span class="step">02</span><span><strong>Shared comparison model</strong><small>The same deterministic room rules</small></span></button>
+<button class="layer-button" data-layer="view" aria-pressed="false"><span class="step">03</span><span><strong>Shared browser view</strong><small>Same table · clearly labelled simulation</small></span></button>
+</div>
+</div>
+<div aria-live="polite">
+<article class="layer-panel" id="layer-radio"><p class="eyebrow">Layer 01 / radio and operating system</p><h3>Bleak translates OS observations into Python callbacks.</h3>
+<p>A Bluetooth LE advertiser emits radio messages. The laptop’s Bluetooth adapter and Windows stack receive them. Bleak’s Windows backend uses Python/WinRT bindings to Windows Runtime; our application consumes Bleak’s public scanner interface. <a href="#ref-bleak">[1]</a>, <a href="#ref-api">[2]</a></p>
+<p><code>BluetoothFinder.run()</code> creates an asyncio loop on a worker thread and enters an active <code>BleakScanner</code>. Active scanning can request scan responses, which may contain a name. It does not pair or open a GATT connection in this app.</p>
+<pre><code>async with BleakScanner(
+    detection_callback=receive_current,
+    scanning_mode='active'
+):
+    # Receive callbacks while the session is active.</code></pre>
+<div class="code-links"><a data-code="finder.py#L285-L304" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L285-L304">finder.py · run()</a><a href="https://bleak.readthedocs.io/en/stable/backends/windows.html">Bleak Windows backend ↗</a></div>
+<p class="small">Hardware and the OS implement RF reception. This repository implements how observations are accepted, stored and compared.</p>
+</article>
+<article class="layer-panel" id="layer-ingest" hidden><p class="eyebrow">Layer 02 / bounded in-memory state</p><h3>An address becomes a signal row, not a verified phone.</h3>
+<p><code>receive()</code> reads the callback’s RSSI, address and optional broadcast name. It flags Apple company data when the manufacturer-data keys include <code>0x004C</code>, or a name hint when the name contains “iPhone.” The SIG assignment identifies Apple as the company; it does not identify the owner or device model. <a href="#ref-company">[3]</a></p>
+<p>The record stores the latest reading, last-seen time, hints and bounded history. Multiple observations in one integer clock second replace that second’s last value; they do not become extra sample-seconds. Raw manufacturer payloads are not retained.</p>
+<pre><code>if history and int(history[-1][0]) == int(at):
+    history[-1] = (at, rssi)
+else:
+    history.append((at, rssi))</code></pre>
+<div class="code-links"><a data-code="finder.py#L99-L130" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L99-L130">finder.py · receive()</a><a data-code="finder.py#L132-L138" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L132-L138">add_survey_candidate()</a></div>
+<p class="small">“Signal 7” is an assigned label. It is not seventh closest. Address changes create separate records; the app does not prove they belong to the same phone.</p>
+</article>
+<article class="layer-panel" id="layer-window" hidden><p class="eyebrow">Layer 03 / server-timed measurement</p><h3>Every candidate gets its own measurement within one shared window.</h3>
+<p><code>begin_room_survey()</code> opens a 20-second window for Room 1, 2 or 3. Matching signals seen recently seed the candidate set; matching signals first heard during the window join automatically. The server collects candidates regardless of the four-row preview limit.</p>
+<p>At completion, <code>update_room_survey()</code> filters each address’s history to that window only. A valid result needs at least three observed sample-seconds and a sample in the final six seconds. It then saves the median. Otherwise it saves an explicit insufficient result, not a guessed strength.</p>
+<pre><code>samples = [(t, rssi) for t, rssi in history
+           if started &lt;= t &lt;= ends]
+enough = len(samples) &gt;= 3 and ends - samples[-1][0] &lt;= 6
+room_rssi = median(values) if enough else None</code></pre>
+<div class="code-links"><a data-code="finder.py#L145-L163" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L145-L163">begin_room_survey()</a><a data-code="finder.py#L165-L195" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L165-L195">update_room_survey()</a></div>
+<p class="small">This is per-address aggregation. It never averages different advertisers into one “room signal.”</p>
+</article>
+<article class="layer-panel" id="layer-http" hidden><p class="eyebrow">Layer 04 / local HTTP and concurrency</p><h3>Commands and snapshots travel as JSON over loopback.</h3>
+<p>Python’s <code>ThreadingHTTPServer</code> serves the local pages and handles requests. <code>Manager.start_finder()</code> prevents overlap with Wi-Fi tests. The scanner runs on a separate thread with an asyncio event loop; an <code>RLock</code> protects shared records.</p>
+<p>A POST starts a room check. The browser then polls <code>/api/finder/status</code> about once per second while scanning, and every four seconds when stopped. It receives snapshots and paints the current state. The scanner also advances the room window in its own loop, so keeping the page open is not what makes a check finish.</p>
+<pre><code>POST /api/finder/rooms/start
+{"label": "Room 2"}
+
+GET /api/finder/status
+→ room_survey.measurement + room_survey.visits</code></pre>
+<div class="code-links"><a data-code="app.py#L271-L278" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L271-L278">Server</a><a data-code="app.py#L303-L365" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L303-L365">HTTP routes</a><a data-code="app.py#L96-L100" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L96-L100">Manager.start_finder()</a><a data-code="static/simple.js#L93-L102" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L93-L102">measureRoom() / poll()</a></div>
+</article>
+<article class="layer-panel" id="layer-rules" hidden><p class="eyebrow">Layer 05 / deterministic decision engine</p><h3>The browser compares one address across three rooms.</h3>
+<p><code>compareSurvey()</code> selects the latest completed visit to each room for this address. All three latest results must be usable. It sorts their medians and names a strongest room only if it beats the runner-up by at least 4 dB.</p>
+<p>A single pass is labelled provisional. When every room has a matching second check number, the model compares the latest two sets. A repeated winner requires the same room to have a clear lead in both sets. Changed winners, near ties, missing earlier data and partial repeat rounds have distinct outcomes.</p>
+<pre><code>if (missing.length) return {state: 'incomplete'};
+if (strongest - runnerUp &lt; 4) return {state: 'unclear'};
+// Further checks distinguish first, pending,
+// incomplete repeat, inconsistent and repeated results.</code></pre>
+<div class="code-links"><a data-code="static/simple_model.js#L31-L53" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple_model.js#L31-L53">simple_model.js · compareSurvey()</a><a data-code="tests/survey_model.test.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/survey_model.test.js">comparison edge-case tests</a></div>
+<p class="small">The 4 dB margin is a project heuristic. It is not a calibrated probability, confidence interval or established positioning accuracy.</p>
+</article>
+<article class="layer-panel" id="layer-view" hidden><p class="eyebrow">Layer 06 / presentation and interaction</p><h3>Numeric evidence stays under its corresponding room.</h3>
+<p><code>simple.html</code> defines the steps and three room controls. <code>simple.css</code> supplies the dark layout and phone-size cards. <code>simple.js</code> handles requests, polling, feedback and rendering; <code>paintResults()</code> places each median under its room and adds the rule’s explanation.</p>
+<p>The default view prioritizes four rows with usable room data. “Show all” reveals the rest; it does not start extra measurements. Room names are page-local display aliases for the fixed Room 1–3 keys. DOM text is assigned with <code>textContent</code>.</p>
+<div class="code-links"><a data-code="static/simple.html" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.html">page structure</a><a data-code="static/simple.css" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.css">layout and styles</a><a data-code="static/simple.js#L55-L91" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L55-L91">paintResults()</a><a data-code="static/simple.js#L9-L16" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L9-L16">request() / action()</a></div>
+<p class="small">After a rejected POST token, <code>request()</code> refreshes the bootstrap token and retries once. Client request epochs prevent an older poll from replacing newer action state.</p>
+</article>
+<article class="layer-panel" id="layer-pages" hidden><p class="eyebrow">Public path / a separate data source</p><h3>The public website is a synthetic demonstration.</h3>
+<p>GitHub Pages serves static HTML, CSS and JavaScript. It does not run this Python/Windows service. The builder copies the real simple UI and comparison model, then loads a separate demo adapter ahead of them. <a href="#ref-pages">[6]</a></p>
+<p><code>scripts/pages-demo.js</code> replaces the page’s <code>fetch()</code> with synthetic JSON responses for the app’s endpoints. Its five example signals and compressed example checks are invented. Unsupported requests fail rather than falling back to a live service. The generated demo page sets <code>connect-src 'none'</code>.</p>
+<div class="code-links"><a data-code="scripts/build_pages.py" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/scripts/build_pages.py">build_pages.py</a><a data-code="scripts/pages-demo.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/scripts/pages-demo.js">synthetic adapter</a><a data-code="tests/pages_demo.test.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/pages_demo.test.js">adapter tests</a><a href="./">Open the labelled public demo ↗</a></div>
+<p class="small">The local app retains its Host/Origin/token controls. The Pages adapter changes the public demo’s data source, not the local server’s security model.</p>
+</article>
+</div>
+</div>
+<h3 style="margin-top:35px">The rest of the stack</h3>
+<div class="table-wrap"><table class="stack-table"><caption>Runtime, launch, optional diagnostics and verification components</caption><thead><tr><th>Component</th><th>Role</th><th>Implementation</th></tr></thead><tbody>
+<tr><td>Environment & launch</td><td>Python 3.10+, project-local virtual environment, Bleak pinned to 3.1.0; command scripts install and launch.</td><td><a data-code="requirements-finder.txt" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/requirements-finder.txt">requirements-finder.txt</a><br><a data-code="Setup Bluetooth Finder.cmd" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/Setup%20Bluetooth%20Finder.cmd">setup launcher</a><br><a data-code="Start Simple iPhone Finder.cmd" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/Start%20Simple%20iPhone%20Finder.cmd">finder launcher</a><br><a data-code="app.py#L373-L405" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L373-L405">app.main()</a></td></tr>
+<tr><td>Supported OS</td><td>For the pinned Bleak 3.1 Bluetooth dependency, the current official support matrix lists Windows 11 build 22000+. Windows 10 Bluetooth support is not asserted by this guide.</td><td><a href="https://bleak.readthedocs.io/en/stable/backends/index.html">official Bleak support matrix [2]</a></td></tr>
+<tr><td>Advanced Wi-Fi view</td><td>Windows connection/route readings, pings, bounded optional transfers and private-subnet ARP discovery. These are separate from Bluetooth room comparisons.</td><td><a data-code="diagnostics.py#L65-L108" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/diagnostics.py#L65-L108">Wi-Fi / route / ping / summaries</a><br><a data-code="discovery.py#L20-L104" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/discovery.py#L20-L104">subnet boundaries / SendARP / discovery</a><br><a data-code="static/index.html" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/index.html">original dashboard</a></td></tr>
+<tr><td>Verification</td><td>Python unittest covers server/sampling logic; Node assert/vm checks pure comparison rules, transport and synthetic responses. Browser checks exercise the rendered controls.</td><td><a data-code="tests/test_room_survey.py" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/test_room_survey.py">sampling tests</a><br><a data-code="tests/survey_model.test.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/survey_model.test.js">rule tests</a><br><a data-code="tests/e2e_rooms.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/e2e_rooms.js">actual-radio browser checks</a><br><a data-code="tests/startup_transport.test.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/startup_transport.test.js">transport tests</a></td></tr>
+<tr><td>Publication hygiene</td><td>Local reports, private notes, environments and secret-file formats are ignored. A repository audit checks tracked content and optional history. Publication also used a separate Gitleaks scan.</td><td><a data-code=".gitignore" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/.gitignore">ignored local data</a><br><a data-code="scripts/audit_publication.py" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/scripts/audit_publication.py">publication audit</a></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="signal">
+<p class="section-kicker">02 / WHAT THE RADIO NUMBER MEANS</p><h2>A stronger reading is a useful clue. A coordinate needs more information.</h2>
+<p>Bleak exposes the observation’s <code>rssi</code> in dBm. <a href="#ref-api">[2]</a> In this scale, a value closer to zero is stronger: −45 dBm is stronger than −68 dBm. “Signal 1” is just an address label and has no numerical relationship to distance.</p>
+<div class="equation">P<sub>dBm</sub> = 10 log<sub>10</sub>(P / 1 mW)<br>Power ratio = 10<sup>(difference in dB)/10</sup><small>On this scale, 23 dB corresponds to about 200× in received power. This arithmetic does not calibrate the receiver or establish a distance. Formula reference: <a href="#ref-dbm">[4]</a>.</small></div>
+<div class="grid2"><article class="card"><h3>Compare the same address.</h3><p>Following one advertiser across rooms reduces some unknowns. Comparing an earbud’s −45 with another device’s −68 mixes device transmit powers, antenna effects and locations. The app’s rule engine compares rooms within each address row.</p></article><article class="card"><h3>The receiver measures at the laptop.</h3><p>A “strongest bedroom” result says the laptop received that address most strongly at the bedroom’s measurement position. It does not place a geometric marker on the phone. Repeating the measurement checks whether the observed pattern holds.</p></article></div>
+<details><summary>Deeper: why received power does not uniquely determine indoor distance</summary><p>A useful conceptual model is:</p><div class="equation">r = P<sub>0</sub> − 10 n log<sub>10</sub>(d/d<sub>0</sub>) + b<sub>room</sub> + ε</div><p>Here <code>P₀</code> represents a reference level, <code>n</code> a propagation exponent, <code>b_room</code> environmental bias, and <code>ε</code> changing noise. In the present app these quantities are not calibrated, and the algorithm does not solve this equation. Different combinations can explain the same reading.</p><p>Walls, body position, furniture, receiver orientation and reflected paths can change the received level. A median can reduce an isolated spike; it cannot remove a persistent environmental bias. The Bluetooth SIG discusses hardware/environment variation and the value of signal trends. <a href="#ref-rssi">[5]</a></p><p>Room comparison here is a heuristic ranking of measurements. There is no implemented triangulation, angle-of-arrival calculation, UWB ranging, or Wi-Fi-to-Bluetooth identity mapping.</p></details>
+<div class="note amber"><p><strong>Identity is a separate inference problem.</strong> Apple company data and an iPhone-like name are candidate hints. They do not bind an anonymous address to your lost phone. New addresses remain separate; a changing address can break a trail.</p></div>
+</section>
+
+<section id="sampling">
+<p class="section-kicker">03 / HOW A ROOM GETS ONE NUMBER</p><h2>A separate time window for every visit.</h2>
+<div class="flow"><div><b>01 / INGEST</b>Read an observation.<span>Reject invalid RSSI. Retain one latest value per integer second for that address.</span></div><div><b>02 / WINDOW</b>Open 20 seconds.<span>Include matching recent candidates and new matching observations. Keep addresses independent.</span></div><div><b>03 / QUALIFY</b>Check evidence.<span>At least 3 observed sample-seconds; latest sample in the final 6 seconds.</span></div><div><b>04 / SUMMARIZE</b>Save the median.<span>Use this window only. Keep an explicit failure when evidence is insufficient.</span></div></div>
+<p>Three observations in one second count as one sample-second. Three observations spread across three seconds count as three. This reduces domination by a frequently reporting advertiser; it does not make samples statistically independent.</p>
+<p>The code’s internal <code>packets</code> field increments for accepted Bleak callbacks. Treat it as a callback-observation counter, not a guarantee of counting every over-the-air packet.</p>
+<div class="code-links"><a data-code="finder.py#L99-L130" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L99-L130">one latest value per second</a><a data-code="finder.py#L165-L195" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L165-L195">window and eligibility rules</a></div>
+<div class="lab">
+<h3>Why a median helps with one spike</h3><p class="small">Synthetic sample-seconds for one address. Toggle a sixth, unusually strong observation. This is an illustration of the statistic, not a radio simulation.</p>
+<button id="spike-toggle" aria-pressed="false">Add one strong outlier</button>
+<div id="sample-chart" class="mini-chart" role="img" aria-label="Illustrative per-second signal samples"></div>
+<div class="metrics"><div class="metric">Median<strong id="sample-median">−68 dBm</strong></div><div class="metric">Arithmetic mean<strong id="sample-mean">−68.4 dBm</strong></div></div>
+<p class="small">The room summary uses <code>statistics.median()</code>. A stable reflection or obstruction affecting most readings can still bias that median.</p>
+</div>
+<details><summary>The simple room view and advanced live view use different summaries</summary><p>The simple workflow takes a median over each completed 20-second room window. The original advanced view’s live reference comparison uses recent readings from the last six seconds and can show “collecting,” “stale,” “stronger” or “weaker.” These are distinct views over the same observation store.</p><div class="code-links"><a data-code="finder.py#L21-L36" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L21-L36">advanced signal_summary()</a><a data-code="finder.py#L245-L258" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L245-L258">advanced mark_reference()</a><a data-code="finder.py#L165-L195" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L165-L195">simple room summary</a></div></details>
+</section>
+
+<section id="comparison">
+<p class="section-kicker">04 / INTERACTIVE RULE EXPLORER</p><h2>Change the room evidence. Watch the conclusion change.</h2>
+<p>These controls stand in for room medians that have already passed the sampling checks. They use the app’s own <code>compareSurvey()</code> model, embedded from the source snapshot. They do not access hardware, a local server, or an Apple account.</p>
+<div class="lab">
+<div class="presets" role="group" aria-label="Comparison examples"><button data-preset="clear">Clear bedroom lead</button><button data-preset="similar">Similar rooms</button><button data-preset="missing">Missing latest reading</button><button data-preset="changed">Changed winner</button></div>
+<div class="lab-controls"><label class="check"><input type="checkbox" id="repeat-toggle"> Compare a second pass through all three rooms</label></div>
+<div class="rooms-lab">
+<div class="room-input"><label for="room-0">Living room · Room 1</label><output id="room-reading-0" for="room-0">−68 dBm</output><input id="room-0" type="range" min="-100" max="-25" value="-68"><label class="check"><input id="available-0" type="checkbox" checked> Usable latest reading</label><div class="second-pass" hidden><label for="repeat-0">Second pass · dBm</label><input id="repeat-0" type="number" min="-126" max="-1" value="-70"></div></div>
+<div class="room-input"><label for="room-1">Bedroom · Room 2</label><output id="room-reading-1" for="room-1">−45 dBm</output><input id="room-1" type="range" min="-100" max="-25" value="-45"><label class="check"><input id="available-1" type="checkbox" checked> Usable latest reading</label><div class="second-pass" hidden><label for="repeat-1">Second pass · dBm</label><input id="repeat-1" type="number" min="-126" max="-1" value="-47"></div></div>
+<div class="room-input"><label for="room-2">Kitchen · Room 3</label><output id="room-reading-2" for="room-2">−72 dBm</output><input id="room-2" type="range" min="-100" max="-25" value="-72"><label class="check"><input id="available-2" type="checkbox" checked> Usable latest reading</label><div class="second-pass" hidden><label for="repeat-2">Second pass · dBm</label><input id="repeat-2" type="number" min="-126" max="-1" value="-71"></div></div>
+</div>
+<p class="small" style="margin-top:15px">The slider and large value show the first pass. Availability applies to the latest pass. When enabled, the second pass is entered separately below each room.</p>
+<div id="comparison-result" class="lab-result" role="status" aria-live="polite"><h4 id="comparison-title">Strongest in Bedroom</h4><p id="comparison-copy">First comparison only. Repeat the three-room check to see whether it holds.</p></div>
+<p id="power-result" class="small"></p>
+<div class="code-links"><a data-code="static/simple_model.js#L31-L53" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple_model.js#L31-L53">Exact model: compareSurvey()</a><a data-code="static/simple.js#L71-L89" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L71-L89">Numeric cells and explanatory text</a></div>
+</div>
+<div class="table-wrap"><table><caption>How the application qualifies a result</caption><thead><tr><th>Condition</th><th>Model state</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>A latest room reading is missing or insufficient</td><td><code>incomplete</code></td><td>No strongest-room conclusion; an older reading is not substituted.</td></tr>
+<tr><td>All rooms usable, but the top two differ by less than 4 dB</td><td><code>unclear</code></td><td>Rooms are too similar under this heuristic.</td></tr>
+<tr><td>Clear lead, only one usable comparison so far</td><td><code>first_pass</code></td><td>A provisional strongest room.</td></tr>
+<tr><td>Each room has at least two saved checks, but latest sequence numbers do not match</td><td><code>repeat_pending</code></td><td>Finish rechecking the other rooms before judging consistency.</td></tr>
+<tr><td>Earlier comparison lacks usable readings</td><td><code>repeat_incomplete</code></td><td>The latest lead does not establish a repeated pattern.</td></tr>
+<tr><td>Previous winner was different or had no clear lead</td><td><code>inconsistent</code></td><td>No repeated strongest room is established.</td></tr>
+<tr><td>Same clear winner in the latest two complete comparisons</td><td><code>repeated</code></td><td>A more consistent search clue, still without verified phone identity or location.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="request">
+<p class="section-kicker">05 / TRACE ONE BUTTON PRESS</p><h2>What happens when you click “Check Room 2.”</h2>
+<div class="timeline">
+<div><strong>The browser sends a protected command.</strong><p><code>measureRoom(1)</code> calls <code>action('/api/finder/rooms/start', {label:'Room 2'})</code>. The request includes the per-process <code>X-App-Token</code>. <a data-code="static/simple.js#L9-L16" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L9-L16">Transport</a> · <a data-code="static/simple.js#L93-L101" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L93-L101">Control and polling</a></p></div>
+<div><strong>The handler validates and dispatches.</strong><p>Python checks Host, Origin, token and request size. It accepts the fixed Room 1–3 labels and calls <code>begin_room_survey()</code>. An overlapping room check is rejected. <a data-code="app.py#L330-L365" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L330-L365">Handler</a> · <a data-code="finder.py#L145-L163" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L145-L163">Room start</a></p></div>
+<div><strong>The background scanner continues.</strong><p>Callbacks update per-address histories. A worker checks the measurement timer roughly every 250 ms. A room’s samples are limited to its own start/end timestamps. <a data-code="finder.py#L285-L304" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L285-L304">Worker loop</a></p></div>
+<div><strong>The server saves a completed visit.</strong><p>Each candidate becomes a median result or an explicit insufficiency result. Up to three visits per room are retained. Stop/error/scan expiry cancels an unfinished room check. <a data-code="finder.py#L165-L195" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L165-L195">Completion</a> · <a data-code="finder.py#L312-L320" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L312-L320">Lifecycle cleanup</a></p></div>
+<div><strong>The next status poll returns a snapshot.</strong><p><code>snapshot()</code> deep-copies the survey into JSON-friendly state. The browser compares each address’s room results and paints the table. This is periodic HTTP polling. <a data-code="finder.py#L260-L283" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L260-L283">Snapshot</a> · <a data-code="static/simple.js#L55-L101" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L55-L101">Comparison and view</a></p></div>
+</div>
+<div class="table-wrap"><table><caption>Endpoints used by the simple finder</caption><thead><tr><th>Method & path</th><th>Role</th></tr></thead><tbody>
+<tr><td><code>GET /api/bootstrap</code></td><td>Obtain this server process’s control token.</td></tr>
+<tr><td><code>POST /api/finder/start</code></td><td>Start a fresh scanner session; clear earlier Bluetooth observations and room visits.</td></tr>
+<tr><td><code>POST /api/finder/rooms/start</code></td><td>Start the all-candidate measurement for one fixed room label.</td></tr>
+<tr><td><code>GET /api/finder/status</code></td><td>Read phase, candidates, active measurement and saved room visits.</td></tr>
+<tr><td><code>POST /api/finder/stop</code></td><td>Stop reception, cancel an unfinished visit and preserve completed visits.</td></tr>
+</tbody></table></div>
+<details><summary>Concurrency protections worth noticing</summary><p>A server request thread and the Bluetooth callback thread share state, so access is guarded by an <code>RLock</code>. A scan session captures a generation ID, stop event and deadline. A worker from an older session cannot overwrite the current session’s state. On the browser side, the request epoch protects against stale poll responses arriving after a newer user action.</p><div class="code-links"><a data-code="finder.py#L62-L87" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L62-L87">session creation</a><a data-code="finder.py#L285-L320" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L285-L320">session guards</a><a data-code="tests/test_finder.py" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/test_finder.py">lifecycle regression tests</a><a data-code="static/simple.js#L16" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.js#L16">action epoch</a></div></details>
+</section>
+
+<section id="privacy">
+<p class="section-kicker">06 / DATA LIFETIME AND TRUST BOUNDARIES</p><h2>Most finder state is ephemeral. Optional Wi-Fi reports are different.</h2>
+<div class="table-wrap"><table><caption>Data handled by the local application</caption><thead><tr><th>Data</th><th>Lifetime / handling</th><th>Code</th></tr></thead><tbody>
+<tr><td>Raw manufacturer bytes</td><td>Inspected for a company-ID key; not retained as raw payloads.</td><td><a data-code="finder.py#L112-L124" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L112-L124">receive()</a></td></tr>
+<tr><td>Advertiser records and signal labels</td><td>At most 256 current address records. Cleared for a new search or server restart.</td><td><a data-code="finder.py#L62-L87" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L62-L87">start()</a> · <a data-code="finder.py#L99-L111" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L99-L111">record bound</a></td></tr>
+<tr><td>History per current address</td><td>Up to 180 observed-second entries, not necessarily 180 consecutive wall-clock seconds.</td><td><a data-code="finder.py#L109-L126" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L109-L126">history deque</a></td></tr>
+<tr><td>Completed room visits</td><td>Last three per room in server memory; survive page refresh/Stop, clear on new search/server restart.</td><td><a data-code="finder.py#L184-L195" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/finder.py#L184-L195">visit retention</a></td></tr>
+<tr><td>Optional advanced Wi-Fi reports</td><td>Persisted local JSON, potentially including SSIDs, IP/MACs, labels and names. Review exports before sharing.</td><td><a data-code="app.py#L56-L83" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L56-L83">load() / persist()</a> · <a data-code="app.py#L102-L131" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L102-L131">discovery reports</a></td></tr>
+</tbody></table></div>
+<div class="grid2"><article class="card"><h3>The local server boundary</h3><p>It binds to loopback, validates the Host header, and checks Origin plus a random per-process token for POST commands. Responses carry no-store, nosniff and a restrictive Content Security Policy. These controls target the browser-to-local-service boundary.</p><p>The token is a local request guard, not an Apple identity or user account. The app uses normal local filesystem permissions and is not designed as an internet-facing service.</p><div class="code-links"><a data-code="app.py#L271-L301" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L271-L301">token / response headers / Host</a><a data-code="app.py#L330-L342" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L330-L342">Origin and POST token</a><a data-code="app.py#L373-L382" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/app.py#L373-L382">loopback bind</a></div></article><article class="card"><h3>The account boundary</h3><p>Apple Play Sound is an optional link to Apple’s official Find Devices site. This repository does not implement Apple sign-in, receive Apple credentials, call a Find My account API, or remotely ring a phone.</p><p>The Bluetooth finder and the public synthetic demo can be explored without providing an Apple account.</p><div class="code-links"><a data-code="static/simple.html" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/static/simple.html">optional Apple disclosure</a><a href="https://support.apple.com/guide/icloud/mmfc0f19b5/icloud">Apple Play Sound documentation ↗</a></div></article></div>
+<div class="note amber"><p>PC discovery can miss isolated or sleeping devices. PC discovery cannot reliably distinguish Wi-Fi from Ethernet connections.</p><p>Those are the separate IPv4 discovery feature’s limits. Its ARP results are not used to infer a Bluetooth device’s physical location.</p></div>
+</section>
+
+<section id="validation">
+<p class="section-kicker">07 / READING THE EVIDENCE CORRECTLY</p><h2>Software correctness and physical finding accuracy are separate tests.</h2>
+<div class="grid2"><article class="card"><h3>What has been checked</h3><p>The implementation has automated coverage for sampling-window boundaries, missing data, overlapping checks, history retention, independent addresses, comparison outcomes, lifecycle races and request recovery. Static demo checks exercise synthetic responses and forbid network fall-through.</p><p>Browser tests have exercised the real receiver and all three room buttons twice at a stationary laptop position. Other checks verify that numeric readings render under the right room and survive refresh/Stop.</p><div class="code-links"><a data-code="tests/test_room_survey.py" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/test_room_survey.py">window / retention tests</a><a data-code="tests/survey_model.test.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/survey_model.test.js">comparison states</a><a data-code="tests/e2e_rooms.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/e2e_rooms.js">real-radio UI check</a><a data-code="tests/pages_demo.test.js" href="https://github.com/az9713/iphone-finder/blob/6b9523b226266511ae03ec477c5e607f1d6dc10d/tests/pages_demo.test.js">synthetic adapter check</a></div></article><article class="card"><h3>What that evidence does not establish</h3><p>A stationary UI trial does not establish which advertiser is the iPhone, the probability of finding a hidden phone, a measured room-accuracy rate, or a reliable indoor distance model. A device known to be beside the laptop is useful for checking reception, not sufficient for validating a finder throughout a home.</p><p>The 20-second window, three-sample minimum, six-second freshness condition and 4 dB margin are transparent engineering choices. They should be evaluated rather than interpreted as measured confidence levels.</p></article></div>
+<details><summary>A stronger next experiment — proposed, not implemented</summary><p>Separate two gates: establish which address is associated with the test phone, then measure room ranking conditional on that identity. Run blinded placements in multiple rooms and orientations, keep the laptop measurement positions consistent, and record missing readings instead of forcing a guess.</p><p>Report a room confusion matrix, the fraction of trials with insufficient data, and address continuity failures. Repeat over different days and phone states. This would tell us whether the heuristic helps a physical search, rather than only showing that its buttons work.</p><p>A future enrolled companion app or other explicit device-identification method could make ownership verification stronger; it is not part of this implementation. Spatial calibration or more anchors would be a separate project.</p></details>
+</section>
+
+<section id="sources">
+<p class="section-kicker">REFERENCE / IMPLEMENTATION IS THE PRIMARY SOURCE</p><h2>Read the code and the underlying platform references.</h2>
+<p class="small">Application source links are pinned to <a href="https://github.com/az9713/iphone-finder/tree/6b9523b226266511ae03ec477c5e607f1d6dc10d">commit 6b9523b</a>, so the cited line numbers remain stable. This guide describes that implementation snapshot. Platform documentation was checked on December 8, 2026.</p>
+<ol class="references">
+<li id="ref-bleak"><a href="https://bleak.readthedocs.io/en/stable/backends/windows.html">Bleak Windows backend</a><span>WinRT/PyWinRT bridge and native Windows scanner behavior. Bleak 3.1 is the project’s pinned package.</span></li>
+<li id="ref-api"><a href="https://bleak.readthedocs.io/en/stable/backends/index.html">Bleak backend API and support matrix</a><span>AdvertisementData fields, RSSI units, manufacturer-data keys and current officially supported Windows baseline.</span></li>
+<li id="ref-company"><a href="https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Assigned_Numbers/out/en/index-en.html">Bluetooth SIG Assigned Numbers</a><span>Company identifier 0x004C is assigned to Apple, Inc.; an assignment is not an ownership check.</span></li>
+<li id="ref-dbm"><a href="https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1850.pdf#page=42">NIST Technical Note 1850, Appendix B</a><span>Definition of logarithmic power relative to 1 mW. Cited for the dBm equation, not for indoor phone-positioning performance.</span></li>
+<li id="ref-rssi"><a href="https://www.bluetooth.com/blog/proximity-and-rssi/">Bluetooth SIG: Distance and RSSI</a><span>Hardware/environment variation and interpreting signal trends. For this API’s actual field units, use the Bleak reference above.</span></li>
+<li id="ref-pages"><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages overview</a><span>Static hosting model underlying the public demonstration.</span></li>
+</ol>
+</section>
+</main>
+<footer>iPhone Finder engineering guide · Synthetic examples only · <a href="https://az9713.github.io/iphone-finder/">Interactive public demo</a> · <a href="https://github.com/az9713/iphone-finder">Source repository</a><br>This document is readable offline; source and external reference links require an internet connection. It makes no Bluetooth, location or account requests.</footer>
+<script>
+'use strict';
+const SimpleFinderModel = {
+  nearbyThreshold: -85,
+  shortlist(devices, includeWeak=false) {
+    return devices.filter(d => (d.iphone_name_hint || d.apple_company_data) && d.age_seconds !== null && d.age_seconds <= 12
+      && typeof d.rssi === 'number' && (includeWeak || d.rssi >= this.nearbyThreshold))
+      .sort((a,b)=>Number(!!b.iphone_name_hint)-Number(!!a.iphone_name_hint)||b.rssi-a.rssi);
+  },
+  fresh(target, running) {
+    return !!(running && target && target.age_seconds !== null && target.age_seconds <= 6 && target.sample_seconds>=3 && typeof target.median_rssi==='number');
+  },
+  canStartMeasure(target, running) {
+    return !!(running && target && target.age_seconds !== null && target.age_seconds <= 12 && typeof target.rssi==='number');
+  },
+  roomResults(checkpoints) {
+    const latest=new Map();
+    for(const point of checkpoints)latest.set(point.label,point);
+    return [...latest.values()].sort((a,b)=>b.rssi-a.rssi);
+  },
+  bestRoom(checkpoints) {
+    const ranked=this.roomResults(checkpoints);
+    if(ranked.length<2)return {state:'need_more',room:null};
+    if(ranked[0].rssi-ranked[1].rssi<4)return {state:'unclear',room:null};
+    return {state:'strongest',room:ranked[0].label};
+  },
+  surveySignals(visits) {
+    const signals=new Map();
+    for(const visit of visits)for(const result of visit.results)signals.set(result.address,{...signals.get(result.address),...result});
+    return [...signals.values()].sort((a,b)=>(a.signal_number??Infinity)-(b.signal_number??Infinity)||a.address.localeCompare(b.address));
+  },
+  compareSurvey(visits,address) {
+    const keys=['Room 1','Room 2','Room 3'];
+    const checks=keys.map(label=>visits.filter(v=>v.label===label));
+    const read=visit=>visit?.results.find(r=>r.address===address);
+    const latest=checks.map(list=>list.length?list[list.length-1]:null);
+    const cells=latest.map((visit,i)=>({room:keys[i],checked:!!visit,result:read(visit)}));
+    const valid=result=>result?.status==='measured'&&Number.isFinite(result.rssi);
+    const missing=cells.filter(c=>!valid(c.result)).map(c=>c.room);
+    if(missing.length)return {state:'incomplete',cells,missing,room:null};
+    const winner=results=>{
+      const ranked=results.map((result,i)=>({room:keys[i],rssi:result.rssi})).sort((a,b)=>b.rssi-a.rssi);
+      return ranked[0].rssi-ranked[1].rssi>=4?ranked[0].room:null;
+    };
+    const room=winner(cells.map(c=>c.result));
+    if(!room)return {state:'unclear',cells,room:null};
+    if(checks.some(list=>list.length<2))return {state:'first_pass',cells,room};
+    const rounds=latest.map((visit,i)=>visit.sequence??checks[i].length);
+    if(new Set(rounds).size>1)return {state:'repeat_pending',cells,room};
+    const previous=checks.map(list=>read(list[list.length-2]));
+    if(!previous.every(valid))return {state:'repeat_incomplete',cells,room};
+    const previousRoom=winner(previous);
+    if(previousRoom!==room)return {state:'inconsistent',cells,room:null};
+    return {state:'repeated',cells,room};
+  }
+};
+if(typeof module!=='undefined' && module.exports)module.exports=SimpleFinderModel;
+(function(){
+'use strict';
+const get=id=>document.getElementById(id);
+const names=['Living room','Bedroom','Kitchen'];
+function showLayer(key){
+ document.querySelectorAll('.layer-panel').forEach(panel=>panel.hidden=panel.id!=='layer-'+key);
+ document.querySelectorAll('[data-layer]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.layer===key)));
+}
+document.querySelectorAll('[data-layer]').forEach(button=>button.addEventListener('click',()=>showLayer(button.dataset.layer)));
+function setMode(demo){
+ get('live-path').hidden=demo;get('demo-path').hidden=!demo;
+ get('live-mode').setAttribute('aria-pressed',String(!demo));get('demo-mode').setAttribute('aria-pressed',String(demo));
+ get('path-note').textContent=demo?'Public path: static hosting → synthetic JSON adapter → the shared comparison model and view. No OS Bluetooth API is invoked.':'Reading path: radio → observations → timed room samples → JSON → comparison → screen. Clicking a room button sends a command in the opposite direction.';
+ showLayer(demo?'pages':'radio');
+}
+get('live-mode').addEventListener('click',()=>setMode(false));
+get('demo-mode').addEventListener('click',()=>setMode(true));
+function updateComparison(){
+ const repeat=get('repeat-toggle').checked;
+ document.querySelectorAll('.second-pass').forEach(panel=>panel.hidden=!repeat);
+ const first=[0,1,2].map(i=>Number(get('room-'+i).value));
+ const second=[0,1,2].map(i=>{const input=get('repeat-'+i);return input.value.trim()===''?NaN:Number(input.value);});
+ first.forEach((rssi,i)=>get('room-reading-'+i).textContent=rssi+' dBm');
+ const visits=[];
+ for(let pass=1;pass<=(repeat?2:1);pass++)for(let i=0;i<3;i++){
+  const value=pass===1?first[i]:second[i];
+  const valid=Number.isFinite(value)&&value>-127&&value<0&&(pass<(repeat?2:1)||get('available-'+i).checked);
+  visits.push({label:'Room '+(i+1),sequence:pass,results:[{address:'EXAMPLE-A',status:valid?'measured':'insufficient',rssi:valid?value:null}]});
+ }
+ const result=SimpleFinderModel.compareSurvey(visits,'EXAMPLE-A');
+ const room=result.room?names[Number(result.room.slice(-1))-1]:'';
+ const messages={
+  first_pass:['Strongest in '+room,'First comparison only. Repeat all three room checks to see whether this holds.'],
+  repeated:['Check '+room+' first','The same room had a clear lead in both comparisons. This is a search clue; ownership and physical location are still unverified.'],
+  unclear:['Rooms are too similar','The strongest and next-strongest room differ by less than the fixed 4 dB margin.'],
+  inconsistent:['The strongest room changed','The latest two comparisons do not establish the same clear winner.'],
+  incomplete:['More readings needed','A latest room measurement is missing or insufficient. An older reading is not substituted.'],
+  repeat_pending:['Repeat check is incomplete','Recheck the other rooms before judging the repeated pattern.'],
+  repeat_incomplete:['Earlier readings are insufficient','The latest lead does not establish that the same room was strongest previously.']
+ };
+ const message=messages[result.state];get('comparison-title').textContent=message[0];get('comparison-copy').textContent=message[1];
+ get('comparison-result').classList.toggle('uncertain',!['first_pass','repeated'].includes(result.state));
+ get('comparison-result').dataset.state=result.state;
+ const valid=result.cells.filter(c=>c.result&&c.result.status==='measured').map(c=>c.result.rssi).sort((a,b)=>b-a);
+ get('power-result').textContent=valid.length===3?'Latest top-two gap: '+(valid[0]-valid[1]).toFixed(1)+' dB. On the dBm scale this is about '+Math.pow(10,(valid[0]-valid[1])/10).toFixed(1)+'× in received power; no distance is calculated.':'Three usable latest readings are required before the app ranks the rooms.';
+}
+function preset(key){
+ const presets={clear:{first:[-68,-45,-72],second:[-70,-47,-71],repeat:false},similar:{first:[-65,-66,-67],second:[-64,-65,-66],repeat:false},missing:{first:[-68,-45,-72],second:[-70,-47,-71],repeat:true,missing:2},changed:{first:[-68,-45,-72],second:[-40,-62,-70],repeat:true}};
+ const p=presets[key];for(let i=0;i<3;i++){get('room-'+i).value=p.first[i];get('repeat-'+i).value=p.second[i];get('available-'+i).checked=i!==p.missing;}
+ get('repeat-toggle').checked=p.repeat;updateComparison();
+}
+document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>preset(button.dataset.preset)));
+[0,1,2].forEach(i=>['room-','repeat-','available-'].forEach(prefix=>get(prefix+i).addEventListener('input',updateComparison)));
+get('repeat-toggle').addEventListener('change',updateComparison);
+let spike=false;
+function updateSamples(){
+ const samples=[-68,-69,-67,-68,-70];if(spike)samples.push(-30);
+ const sorted=[...samples].sort((a,b)=>a-b),n=sorted.length;
+ const median=n%2?sorted[Math.floor(n/2)]:(sorted[n/2-1]+sorted[n/2])/2;
+ const chart=get('sample-chart');chart.replaceChildren();
+ samples.forEach((value,index)=>{const item=document.createElement('div');item.className='bar-item'+(index===5?' spike':'');const label=document.createElement('span');label.textContent=value+' dBm';const bar=document.createElement('div');bar.className='bar-fill';bar.style.height=((value+100)*1.7)+'px';const time=document.createElement('span');time.textContent='t'+(index+1);item.append(label,bar,time);chart.append(item);});
+ chart.setAttribute('aria-label','Synthetic values '+samples.join(', ')+' dBm. Median '+median+' dBm.');
+ get('sample-median').textContent=median+' dBm';get('sample-mean').textContent=(samples.reduce((a,b)=>a+b,0)/samples.length).toFixed(1)+' dBm';
+ get('spike-toggle').textContent=spike?'Remove the outlier':'Add one strong outlier';get('spike-toggle').setAttribute('aria-pressed',String(spike));
+}
+get('spike-toggle').addEventListener('click',()=>{spike=!spike;updateSamples();});
+updateComparison();updateSamples();
+})();
+</script>
+</body>
+</html>
