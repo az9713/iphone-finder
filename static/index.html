@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi Diagnostics</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <script src="/finder.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <a class="brand" href="/" aria-label="Wi-Fi Diagnostics home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11Q16 0 29 11M7 16Q16 8 25 16M11 21Q16 17 21 21"/><circle cx="16" cy="26" r="1.5"/></svg><span>Wi-Fi<br>Diagnostics</span></a>
+    <nav aria-label="Sections"><a href="#connection">Connection</a><a href="#finder">Find a phone</a><a href="#test">Run a test</a><a href="#results">Measurements</a><a href="#devices">Devices found</a><a href="#compare">Compare runs</a><a href="#history">History</a></nav>
+    <div class="local-note"><span class="dot"></span> Runs on this PC<p>Settings stay unchanged.<br>History stays in this folder.</p></div>
+  </aside>
+  <main>
+    <header><div><h1>Find where the slowdown starts.</h1><p>Measure your connection. Change one thing. Compare the evidence.</p></div><button id="refresh" class="quiet">Refresh connection</button></header>
+    <div id="error" role="alert" hidden></div>
+    <section id="connection" class="connection" aria-labelledby="connection-heading">
+      <div class="connection-title"><span id="connection-state" class="badge">Reading connection</span><h2 id="connection-heading">Checking Wi-Fi…</h2><p id="adapter">Reading adapter details</p></div>
+      <dl class="connection-facts"><div><dt>Signal</dt><dd id="signal">—</dd></div><div><dt>Band / channel</dt><dd id="band">—</dd></div><div><dt>Radio link rate</dt><dd id="link-rate">—</dd></div><div><dt>Default route</dt><dd id="route">—</dd></div></dl>
+      <p class="footnote" id="connection-note">Link rate is not your internet speed. These readings describe this PC’s connection.</p>
+    </section>
+    <section id="finder" aria-labelledby="finder-heading">
+      <div class="section-heading"><div><h2 id="finder-heading">Find a misplaced phone</h2><p>Experimental Bluetooth search. Carry this laptop to compare signals in different places.</p></div><span class="badge">Measured signal, no map</span></div>
+      <div class="phone-services"><p>For a phone or tablet, its account’s <strong>Play sound</strong> feature is usually the first thing to try, if it was set up.</p><a href="https://www.icloud.com/find" target="_blank" rel="noreferrer">Apple Find Devices</a><a href="https://www.google.com/android/find/" target="_blank" rel="noreferrer">Google Find Hub</a></div>
+      <ol class="finder-steps"><li>Start Bluetooth search. Choose a signal you recognize as your device. Anonymous signals may be something else.</li><li>Stand still for 5–6 seconds. Label your position and click <strong>Measure this spot</strong>.</li><li>Move a little, pause again and compare. Measure each room; the strongest measured spot helps narrow the search.</li></ol>
+      <div class="device-actions"><button id="finder-start" type="button" class="primary" disabled>Start Bluetooth search</button><button id="finder-stop" type="button" class="quiet" hidden>Stop Bluetooth search</button><span id="finder-phase" role="status" class="muted">Ready · stops automatically after 10 minutes</span></div>
+      <div id="finder-error" role="alert" class="device-report-error" hidden></div>
+      <label class="finder-target-label">Signal to follow<select id="finder-target" disabled><option value="">Start searching to see Bluetooth advertisers</option></select></label>
+      <div class="finder-live" id="finder-live" hidden>
+        <div class="signal-main"><h3 id="finder-name">Selected signal</h3><div class="signal-reading"><strong id="finder-rssi">—</strong><span>dBm</span></div><meter id="finder-meter" min="-110" max="-30" value="-110" aria-label="Received Bluetooth signal strength"></meter><p id="finder-trend" role="status" aria-live="polite">Collecting readings</p><p id="finder-age" class="footnote"></p></div>
+        <div class="signal-plot"><h3>Recent Bluetooth signal</h3><canvas id="finder-chart" role="img" aria-label="Selected Bluetooth signal strength over time; a higher, less negative value means a stronger received signal."></canvas><p class="footnote">A higher, less negative reading is stronger. Gaps mean no recent observations.</p></div>
+      </div>
+      <div class="spot-controls"><label>Where is this laptop now?<input id="finder-spot" maxlength="80" placeholder="e.g. Bedroom doorway" value="Starting point"></label><button id="finder-mark" type="button" class="quiet" disabled>Measure this spot</button></div>
+      <div id="finder-spots" class="empty-box">Measured spots appear here. This labels where you take a measurement, not where the lost phone is.</div>
+      <div class="discovery-caveats" id="finder-caveats"><p>Only Bluetooth LE advertisers appear. A phone with Bluetooth enabled may still not emit a recognizable signal.</p><p>Stronger/weaker signal is only a search clue, not a reliable distance or direction. Names may be missing, and addresses may rotate. Wi-Fi entries are not automatically matched to Bluetooth signals.</p><p>PC discovery can miss isolated or sleeping devices.</p><p>PC discovery cannot reliably distinguish Wi-Fi from Ethernet connections.</p></div>
+    </section>
+    <section id="test" aria-labelledby="test-heading">
+      <div class="section-heading"><h2 id="test-heading">Run a controlled test</h2><span id="run-state" class="muted">Ready</span></div>
+      <form id="test-form">
+        <div class="form-grid"><label>Location or change being tested<input id="label" maxlength="100" value="Desk — baseline" required autocomplete="off" placeholder="e.g. Bedroom, or Ethernet comparison"></label>
+          <label>Baseline duration<select id="seconds"><option value="15">15 seconds · quick check</option><option value="30" selected>30 seconds · recommended</option><option value="60">60 seconds · longer sample</option></select></label>
+          <label>Internet transfer test<select id="budget"><option value="none">Off · latency checks only</option><option value="quick">Quick · up to 25 MB payload</option><option value="extended">Larger · up to 125 MB payload</option></select></label></div>
+        <label class="check-label"><input id="discover-devices" type="checkbox" checked> Discover local devices before this test and include them in its report</label>
+        <p class="footnote">Discovery usually adds 20–60 seconds and finishes before latency measurements start.</p>
+        <div class="test-actions"><p id="budget-note">Sends small ping probes to your router, Cloudflare and Google. No bandwidth transfer.</p><div><button id="stop" type="button" class="quiet" hidden>Stop test</button><button id="start" type="submit" class="primary" disabled>Start diagnostic</button></div></div>
+      </form>
+      <div id="progress-wrap" hidden><progress id="progress" max="100" value="0"></progress><p id="stage" role="status" aria-live="polite"></p></div>
+    </section>
+    <section id="results" aria-labelledby="results-heading">
+      <div class="section-heading"><div><h2 id="results-heading">Measurements</h2><p id="selected-label">Start a test to collect real measurements.</p></div><button id="export" class="quiet" disabled>Export this run</button></div>
+      <div class="result-grid">
+        <div class="chart-pane"><div class="chart-title"><h3>Latency over time</h3><div class="legend"><span class="router">Router</span><span class="cloudflare">Cloudflare</span><span class="google">Google</span></div></div><canvas id="chart" role="img" aria-label="Latency chart. Numeric summaries and probe counts appear below."></canvas><p id="chart-note" class="footnote">Missing replies appear as gaps. The chart uses milliseconds; lower is better.</p></div>
+        <div class="transfer-pane"><h3>HTTP transfer rate</h3><dl><div><dt>Download</dt><dd id="download">—</dd></div><div><dt>Upload</dt><dd id="upload">—</dd></div></dl><p id="transfer-note">Optional. Select a transfer budget before starting a test.</p></div>
+      </div>
+      <div class="table-wrap"><table><caption class="sr-only">Baseline latency measurements</caption><thead><tr><th>Baseline target</th><th>Median</th><th>95th percentile</th><th>Jitter</th><th>Unanswered</th><th>Replies</th></tr></thead><tbody id="metrics"><tr><td colspan="6" class="empty">Your measurements will appear here.</td></tr></tbody></table></div>
+      <p class="footnote">ICMP probes measure echo response, not application performance. Jitter is the mean absolute difference between consecutive successful replies; &lt;1 ms replies use 0.5 ms. Short samples have substantial uncertainty.</p>
+      <div id="findings" class="findings"><div class="empty-box">Run a baseline to see evidence and suggested next experiments.</div></div>
+      <div id="run-devices" class="run-device-report"></div>
+    </section>
+    <section id="devices" aria-labelledby="devices-heading">
+      <div class="section-heading"><div><h2 id="devices-heading">Devices found on the local network</h2><p>Discovery on the connected Wi-Fi adapter’s IPv4 subnet. Includes this PC and the gateway.</p></div></div>
+      <div class="device-actions"><button id="device-scan" type="button" class="primary" disabled>Discover devices</button><button id="device-stop" type="button" class="quiet" hidden>Stop discovery</button><button id="device-export" type="button" class="quiet" disabled>Export device report</button><span id="device-stage" role="status" class="muted"></span></div>
+      <div id="device-report"><p class="muted">Start discovery to list addresses and hardware addresses found on this network.</p><div class="discovery-caveats"><p>PC discovery can miss isolated or sleeping devices.</p><p>PC discovery cannot reliably distinguish Wi-Fi from Ethernet connections.</p></div></div>
+    </section>
+    <section id="compare" aria-labelledby="compare-heading"><div class="section-heading"><h2 id="compare-heading">Did the change help?</h2></div><p class="muted">Compare the same duration and transfer budget. Keep other traffic and test location consistent unless that is what you’re testing.</p><div class="compare-controls"><label>Before<select id="before"><option value="">Choose a completed run</option></select></label><label>After<select id="after"><option value="">Choose a completed run</option></select></label></div><div id="comparison" class="empty-box">Two completed runs unlock a side-by-side comparison.</div></section>
+    <section id="history" aria-labelledby="history-heading"><div class="section-heading"><h2 id="history-heading">Saved runs</h2><span class="muted">Stored locally, including network names</span></div><div id="history-list" class="history-list"><p class="muted">No saved runs yet.</p></div></section>
+    <section class="details"><button id="details-button" class="quiet">Load driver and recent connection events</button><div id="inventory" hidden></div></section>
+    <footer><p>Designed to diagnose, not change your router. A single PC cannot measure every source of radio interference.</p><details><summary>Measurement methods and privacy</summary><p>The dashboard and history stay on your PC. Tests send ICMP probes to your default IPv4 gateway, 1.1.1.1 and 8.8.8.8. Optional transfers send random bytes to and download bytes from Cloudflare. External services see your public IP. No files, passwords, or Wi-Fi credentials are uploaded. Downloads and uploads use one HTTPS connection each, include setup time, and may underestimate capacity. Latency during transfers is recorded, but short transfers may not produce enough samples to evaluate queueing. Payload budgets exclude protocol overhead. Windows Wi-Fi scans can require location permission; this app reads the current connection, not a list of neighboring networks.</p><p>Exports contain local network names and measurements. Review them before sharing. <a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/wireless-network-connectivity-issues-troubleshooting" target="_blank" rel="noreferrer">Windows diagnostic reference</a> · <a href="https://github.com/cloudflare/speedtest" target="_blank" rel="noreferrer">Cloudflare measurement reference</a></p></details></footer>
+  </main>
+</div>
+</body>
+</html>

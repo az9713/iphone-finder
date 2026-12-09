@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');
+const m=require('../static/simple_model.js');
+const result=(address,rssi,extra={})=>({address,rssi,status:'measured',...extra});
+const pass=(values,sequence=1)=>values.map((rssi,i)=>({label:`Room ${i+1}`,sequence,results:[result('A',rssi)]}));
+let tests=0;
+function check(name,test){test();tests++;}
+check('three rooms needed',()=>assert.equal(m.compareSurvey(pass([-50,-70]),'A').state,'incomplete'));
+check('first comparison is qualified',()=>{const c=m.compareSurvey(pass([-65,-45,-70]),'A');assert.equal(c.state,'first_pass');assert.equal(c.room,'Room 2');});
+check('similar signals have no winner',()=>assert.equal(m.compareSurvey(pass([-50,-52,-51]),'A').state,'unclear'));
+check('consistent second comparison',()=>{const c=m.compareSurvey([...pass([-65,-45,-70]),...pass([-68,-47,-71],2)],'A');assert.equal(c.state,'repeated');assert.equal(c.room,'Room 2');});
+check('changed winner is explicit',()=>assert.equal(m.compareSurvey([...pass([-65,-45,-70]),...pass([-40,-60,-70],2)],'A').state,'inconsistent'));
+check('previously similar rooms cannot verify repeatability',()=>assert.equal(m.compareSurvey([...pass([-50,-52,-51]),...pass([-40,-60,-70],2)],'A').state,'inconsistent'));
+check('partial repeat does not claim consistency',()=>assert.equal(m.compareSurvey([...pass([-40,-60,-70]),...pass([-42],2)],'A').state,'first_pass'));
+check('unequal later passes remain pending',()=>assert.equal(m.compareSurvey([...pass([-40,-60,-70],2),...pass([-42,-65,-72],3),...pass([-41],4)],'A').state,'repeat_pending'));
+check('missing signal in checked room is not a weak reading',()=>{const v=pass([-40,-60,-70]);v[1].results=[];const c=m.compareSurvey(v,'A');assert.equal(c.state,'incomplete');assert.equal(c.cells[1].checked,true);assert.equal(c.cells[1].result,undefined);});
+check('insufficient samples cannot rank',()=>{const v=pass([-40,-60,-70]);v[1].results[0].status='insufficient';v[1].results[0].rssi=null;assert.equal(m.compareSurvey(v,'A').state,'incomplete');});
+check('latest failed check does not reuse earlier stronger value',()=>{const v=[...pass([-40,-60,-70]),...pass([-42,-65,-72],2)];v[3].results=[];assert.equal(m.compareSurvey(v,'A').state,'incomplete');});
+check('missing previous readings cannot prove repeatability',()=>{const v=[...pass([-40,-60,-70]),...pass([-42,-65,-72],2)];v[0].results=[];assert.equal(m.compareSurvey(v,'A').state,'repeat_incomplete');});
+check('different signals compared independently',()=>{const v=pass([-40,-60,-70]);v.forEach((x,i)=>x.results.push(result('B',[-80,-75,-55][i])));assert.equal(m.compareSurvey(v,'A').room,'Room 1');assert.equal(m.compareSurvey(v,'B').room,'Room 3');});
+check('new address never merged with old one',()=>{const v=pass([-40,-60,-70]);v[2].results=[result('new-A',-40)];assert.equal(m.compareSurvey(v,'A').state,'incomplete');assert.equal(m.compareSurvey(v,'new-A').state,'incomplete');assert.equal(m.surveySignals(v).length,2);});
+check('signal labels and order survive refresh without current radio data',()=>{const v=[{label:'Room 1',results:[result('B',-50,{signal_number:7}),result('A',-70,{signal_number:1})]}];assert.deepEqual(m.surveySignals(JSON.parse(JSON.stringify(v))).map(x=>x.signal_number),[1,7]);});
+console.log(`${tests} multi-signal survey model checks passed.`);

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find my iPhone at home</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='8' y='2' width='16' height='28' rx='4' fill='%23bed5f6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/simple.css">
+  <script src="/simple_model.js" defer></script><script src="/simple.js" defer></script>
+</head>
+<body>
+<div class="page">
+  <header><a href="/simple" class="home-link">At-home iPhone finder</a><a href="/" target="_blank" rel="noreferrer" class="subtle-link">Advanced dashboard</a></header>
+  <main>
+    <div class="intro"><div><h1>Let’s find your iPhone.</h1><p>Three room visits. All matching signals checked together.</p></div><svg class="phone" viewBox="0 0 84 110" aria-hidden="true"><rect x="14" y="3" width="57" height="103" rx="13"/><path d="M34 13h17M35 95h16"/><path class="phone-wave" d="M34 42q19 10 0 20M28 47q10 5 0 10"/></svg></div>
+    <section id="laptop-search" class="search-panel" aria-labelledby="search-heading">
+      <div class="section-title"><span class="step-number" aria-hidden="true">1</span><div><h2 id="search-heading">Start searching from this laptop.</h2><p>No phone, QR code or Apple sign-in is needed. We’ll listen for iPhone names and Apple Bluetooth signals.</p></div></div>
+      <div class="start-row"><button id="start-search" class="primary-button" disabled>Search with this laptop</button><button id="stop-search" class="secondary-button" hidden>Stop searching</button><span id="scan-status" role="status" aria-live="polite">Getting ready…</span></div>
+      <div id="message" role="alert" hidden></div>
+      <p class="boundary-note">Signals can pass through thin walls and beyond your home. This search cannot enforce a 2,000-square-foot boundary.</p>
+    </section>
+    <section id="room-section" aria-labelledby="room-heading">
+      <div class="section-title"><span class="step-number" aria-hidden="true">2</span><div><h2 id="room-heading">Check each room once.</h2><p>Take the laptop into a room, press its button and hold still for 20 seconds. Every matching signal heard during that check is included automatically. Then visit the other two rooms.</p></div></div>
+      <div id="room-message" class="room-message" role="alert" hidden></div>
+      <div class="guidance" role="status" aria-live="polite"><span id="guidance-title">Start a search to check your rooms</span><p id="guidance-copy">You don’t need to choose an unidentified signal first.</p></div>
+      <div class="rooms">
+        <article><h3 id="room-title-0">Room 1</h3><p id="room-result-0">Not checked yet</p><button id="measure-0" class="secondary-button" disabled>Check Room 1</button></article>
+        <article><h3 id="room-title-1">Room 2</h3><p id="room-result-1">Not checked yet</p><button id="measure-1" class="secondary-button" disabled>Check Room 2</button></article>
+        <article><h3 id="room-title-2">Room 3</h3><p id="room-result-2">Not checked yet</p><button id="measure-2" class="secondary-button" disabled>Check Room 3</button></article>
+      </div>
+      <div id="measuring" hidden><progress id="measure-progress" max="20" value="0" aria-label="Room check progress"></progress><p id="measure-status" role="status"></p></div>
+      <p class="room-summary">Keep the laptop facing roughly the same way in each room. Your results stay in this search, including after a page refresh. Starting a new search clears them.</p>
+      <details class="room-names"><summary>Give the rooms familiar names</summary><div><label>Room 1<input id="room-name-0" maxlength="50" placeholder="e.g. Living room"></label><label>Room 2<input id="room-name-1" maxlength="50" placeholder="e.g. Bedroom"></label><label>Room 3<input id="room-name-2" maxlength="50" placeholder="e.g. Kitchen"></label><button id="save-room-names" class="secondary-button">Use these room names</button></div><p class="small">Names are kept in this page. Each button always refers to the same room.</p></details>
+    </section>
+    <section id="results-section" aria-labelledby="results-heading" hidden>
+      <div class="section-title"><span class="step-number" aria-hidden="true">3</span><div><h2 id="results-heading">See where to investigate.</h2><p id="result-summary"></p></div></div>
+      <p id="empty-results" class="empty" hidden>No matching signal was heard during these room checks. Try another spot and check again. A missing signal does not mean the phone is outside the house.</p>
+      <p id="results-count" class="small"></p>
+      <table id="comparison-table" class="comparison-table">
+        <caption class="sr-only">Latest room readings and a separate search clue for each unidentified signal</caption>
+        <thead><tr><th scope="col">Signal</th><th scope="col" id="column-room-0">Room 1</th><th scope="col" id="column-room-1">Room 2</th><th scope="col" id="column-room-2">Room 3</th><th scope="col">Where to investigate</th></tr></thead>
+        <tbody id="comparison-body"></tbody>
+      </table>
+      <button id="more-results" class="text-button" hidden>Show all signals</button>
+      <p class="room-summary">A first comparison is a clue. For a repeat check, revisit all three rooms. The app compares the last two checks of every room and says whether the same room was strongest both times. It keeps up to three checks per room.</p>
+      <p class="small">PC discovery can miss isolated or sleeping devices. PC discovery cannot reliably distinguish Wi-Fi from Ethernet connections.</p>
+    </section>
+    <details class="nearby-preview"><summary>See signals heard nearby</summary><p id="signals-count" class="small"></p><p class="small">An unidentified Apple signal could be a watch, earbuds, another Apple device, or a neighbor’s device. These are signal addresses, not a count of phones. Changing addresses stay separate; the app cannot prove they belong to the same device.</p><div id="candidates" class="candidates"></div><button id="more-signals" class="text-button" hidden>Show more signals</button><p class="small">PC discovery can miss isolated or sleeping devices. PC discovery cannot reliably distinguish Wi-Fi from Ethernet connections.</p></details>
+    <details class="reading-help"><summary>How to read signal numbers</summary><p>“Signal 1” and “Signal 7” are labels, not distance rankings. The dBm value under each room measures received signal strength: a number closer to zero is stronger. It is the median of readings during that room’s latest 20-second check.</p><p>Example only: for the same signal, −45 dBm in the bedroom is stronger than −68 dBm in the living room. Compare the same signal across rooms. This does not give a distance in metres or confirm where your phone is.</p><p>“Not heard” and “Too few readings” mean the check did not obtain a usable measurement. They do not prove the phone is absent from a room.</p></details>
+    <details class="optional-ring"><summary>Optional: try ringing the iPhone through Apple</summary><p>This is separate from the Bluetooth search above. If Find My was set up, you can use your Apple Account email address or phone number and password on this laptop.</p><ol><li>Open Apple’s Find Devices below and choose <strong>Sign In</strong>.</li><li>Use the email/phone-number field and password option. Don’t choose <strong>Sign in with iPhone</strong> or a passkey/QR-code option. If a QR dialog is already open, cancel it and return to the email/password form.</li><li>If asked for a verification code from the lost phone, choose <strong>Find Devices</strong> instead. Apple documents this option for a missing trusted device.</li><li>Choose your iPhone, then <strong>Play Sound</strong>. The phone must be able to receive the request.</li></ol><a href="https://www.icloud.com/find" target="_blank" rel="noreferrer" class="secondary-button">Open Apple Find Devices</a><p class="small">If you can’t use this sign-in method, skip it and continue the laptop search. This app never receives your Apple password and cannot ring the phone itself.</p><a href="https://support.apple.com/en-us/101593" target="_blank" rel="noreferrer">Apple’s instructions for a lost iPhone</a></details>
+    <div class="limits"><p><strong>A search clue, not a guarantee.</strong> The iPhone must emit a detectable Bluetooth signal. We can’t confirm that an anonymous Apple signal is your phone, and signal strength cannot give a reliable distance or direction.</p><p>PC discovery can miss isolated or sleeping devices. PC discovery cannot reliably distinguish Wi-Fi from Ethernet connections.</p></div>
+    <details class="how-it-works"><summary>What if my iPhone doesn’t appear?</summary><p>It may not be advertising a recognizable signal, its battery may be empty, or its address may have changed. Each room check includes faint matching signals too. Apple’s Find Devices is the better option when it can identify your phone. A missing entry does not mean your phone is outside the house.</p><p>The nearby preview starts with four signals to keep the list short; every matching signal heard during a room check is included. Thin walls can make outside signals strong; furniture can make an inside signal faint. This is not a house-boundary measurement.</p><p>Nothing is paired or connected. Bluetooth observations and room checks stay on this laptop, in memory, and a search stops after ten minutes. Saved room checks survive a page refresh until a new search or server restart. This page shares the Bluetooth scanner with the advanced dashboard.</p><a href="https://support.apple.com/guide/icloud/mmfc0f19b5/icloud" target="_blank" rel="noreferrer">Apple’s Play Sound instructions</a></details>
+  </main>
+  <footer>Separate simple interface. Your original Wi-Fi dashboard is still available.</footer>
+</div>
+</body>
+</html>

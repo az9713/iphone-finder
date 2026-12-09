@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const model=require('../static/simple_model.js');
+const signal=(address,overrides={})=>({address,age_seconds:1,rssi:-70,apple_company_data:false,iphone_name_hint:false,...overrides});
+assert.deepEqual(model.shortlist([signal('other'),signal('apple',{apple_company_data:true}),signal('iphone',{iphone_name_hint:true})]).map(x=>x.address),['iphone','apple']);
+assert.equal(model.shortlist([signal('faint',{apple_company_data:true,rssi:-99})]).length,0);
+assert.equal(model.shortlist([signal('faint',{apple_company_data:true,rssi:-99})],true).length,1);
+assert.equal(model.shortlist([signal('old',{apple_company_data:true,age_seconds:30})],true).length,0);
+assert.equal(model.fresh({age_seconds:1,sample_seconds:3,median_rssi:-70},false),false);
+assert.equal(model.fresh({age_seconds:1,sample_seconds:2,median_rssi:-70},true),false);
+assert.equal(model.fresh({age_seconds:1,sample_seconds:3,median_rssi:-70},true),true);
+assert.equal(model.canStartMeasure({age_seconds:1,sample_seconds:1,rssi:-70},true),true);
+assert.equal(model.canStartMeasure({age_seconds:20,sample_seconds:1,rssi:-70},true),false);
+assert.equal(model.bestRoom([{label:'Room 1',rssi:-70}]).state,'need_more');
+assert.equal(model.bestRoom([{label:'Room 1',rssi:-70},{label:'Room 2',rssi:-72}]).state,'unclear');
+assert.equal(model.bestRoom([{label:'Room 1',rssi:-70},{label:'Room 2',rssi:-78}]).room,'Room 1');
+assert.equal(model.bestRoom([{label:'Room 1',rssi:-50},{label:'Room 2',rssi:-70},{label:'Room 1',rssi:-80}]).room,'Room 2');
+console.log('13 simple finder model checks passed.');
